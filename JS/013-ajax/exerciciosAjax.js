@@ -15,9 +15,19 @@
 // Teste com: buscarPagina("pagina1.html");
 
 function buscarPagina(url) {
-  // Seu codigo aqui.
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET',url,true)
+    xhr.addEventListener('load',()=>{
+      if(xhr.status >= 200 && xhr.status <= 299){
+        console.log(xhr.response)
+      }else{
+        console.log(xhr.status)
+    }
+    })
+    xhr.send()
 }
 
+buscarPagina('pagina1.html')
 
 // Exercicio 2
 // Crie uma funcao chamada carregarPaginaComPromise(url) que:
@@ -30,5 +40,19 @@ function buscarPagina(url) {
 // Teste com: carregarPaginaComPromise("pagina2.html");
 
 function carregarPaginaComPromise(url) {
-  // Seu codigo aqui.
+  return new Promise((resolve,reject)=>{
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET',url,true)
+    xhr.send()
+    xhr.addEventListener('load',(res)=>{
+      if(xhr.status >= 200 && xhr.status <= 300){
+        resolve(xhr.response)
+      }else{
+        reject("Erro HTTP: " + xhr.statusText)
+      }
+    })
+
+  })
 }
+
+carregarPaginaComPromise('pagina2.html').then(res=>console.log(res)).catch((e)=>console.error(e))

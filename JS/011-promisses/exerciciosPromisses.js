@@ -55,25 +55,28 @@ function criarPagamento(valor) {
 }
 
 function finalizarCompra(valorProdutos) {
-  
   return Promise.all([buscarCliente(), verificarEstoque()])
-  .then(([cliente,estoque]) => {
+    .then(([cliente, estoque]) => {
+      if (!estoque.disponivel) {
+        throw new Error("Estoque Indisponível");
+      }
 
-    if (!estoque.disponivel) {
-     throw new Error("Estoque Indisponível")
-    }
-
-    return Promise.all([cliente,calcularFrete(cliente.endereco),criarPagamento(valorProdutos)])
-  }).then(([cliente,frete,pagamento])=>{
-      if(!pagamento.aprovado) throw new Error("Pagamento Não Aprovado!")
+      return Promise.all([
+        cliente,
+        calcularFrete(cliente.endereco),
+        criarPagamento(valorProdutos),
+      ]);
+    })
+    .then(([cliente, frete, pagamento]) => {
+      if (!pagamento.aprovado) throw new Error("Pagamento Não Aprovado!");
 
       return {
         cliente: cliente.nome,
         pagamento: pagamento.valor,
         frete: frete.valor,
-        total: pagamento.valor+frete.valor
-      }
-    })
+        total: pagamento.valor + frete.valor,
+      };
+    });
 }
 // Implemente a cadeia de Promises aqui.
 // Dicas:
@@ -88,9 +91,9 @@ function finalizarCompra(valorProdutos) {
 // });
 
 // Teste esperado:
-finalizarCompra('A')
-  .then((pedido) => console.log("Pedido confirmado:", pedido))
-  .catch((erro) => console.error("Nao foi possivel finalizar:", erro));
+// finalizarCompra("A")
+//   .then((pedido) => console.log("Pedido confirmado:", pedido))
+//   .catch((erro) => console.error("Nao foi possivel finalizar:", erro));
 
 /*
  * EXERCICIO 2 - Monitoramento de um servico online
@@ -129,11 +132,32 @@ function consultarComTimeout(promessa, limite) {
 }
 
 function verificarServicoPagamento() {
-  const servidores = [
-    consultarServidor("Pagamento A", 1800, 500),
-    consultarServidor("Pagamento B", 900, 200),
-    consultarServidor("Pagamento C", 1400, 200),
+  const consultas = [
+    consultarServidor("Pagamento A", 1200, 500),
+    consultarServidor("Pagamento B", 1400, 200),
+    consultarServidor("Pagamento C", 1000, 200),
   ];
+
+    const consultasComTimeout = consultas.map((consulta) =>
+    consultarComTimeout(consulta, 1200)
+  );
+
+  return Promise.any(consultasComTimeout)
+    .catch(() => {
+      return Promise.allSettled(consultas).then((results)=>{
+        let servidoresStatus200eTimeout = results.filter((result)=>{
+          return result.status === 'fulfilled' && result.value.status === 200
+        }).map((result)=>{
+          return result.value.servidor
+        })
+        console.log(servidoresStatus200eTimeout)
+        if(servidoresStatus200eTimeout.length > 0){
+          throw new Error(`Servidores saudáveis, mas fora do prazo: ${servidoresStatus200eTimeout.join(', ')}`)
+        }
+
+        throw new Error('Nenhum servidor disponível')
+      })
+    });
 
   // Implemente a verificacao aqui.
   // Requisitos:
@@ -145,9 +169,9 @@ function verificarServicoPagamento() {
 }
 
 // Teste esperado:
-// verificarServicoPagamento()
-//   .then((resultado) => console.log('Monitoramento:', resultado))
-//   .catch((erro) => console.error('Alerta de indisponibilidade:', erro.message));
+verificarServicoPagamento()
+  .then((resultado) => console.log("Monitoramento:", resultado))
+  .catch((erro) => console.error("Alerta de indisponibilidade:", erro.message));
 
 /*
  * Desafios extras:

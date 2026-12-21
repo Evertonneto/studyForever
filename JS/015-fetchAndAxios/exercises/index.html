@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercícios - Fetch e Axios</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <main class="container">
+    <h1>Exercícios de fixação</h1>
+    <p>
+      Resolva os exercícios no arquivo <code>exercises.js</code>. Use o
+      <a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener noreferrer">JSONPlaceholder</a>
+      como API de testes.
+    </p>
+
+    <section>
+      <h2 aria-label="title">1. Listando usuários com fetch</h2>
+      <p>
+        Crie a função <code>listarUsuarios()</code>. Faça uma requisição GET
+        para <code>https://jsonplaceholder.typicode.com/users</code>, converta
+        a resposta para JSON e exiba o nome e o e-mail de cada usuário em uma
+        lista dentro de <code>.resultado-usuarios</code>.
+      </p>
+      <button id="listar-usuarios" type="button">Listar usuários</button>
+      <div class="resultado resultado-usuarios" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>2. Filtrando posts com Axios</h2>
+      <p>
+        Crie a função <code>listarPostsPorUsuario(userId)</code>. Use Axios
+        para buscar os posts do usuário informado, utilizando o parâmetro
+        <code>userId</code>. Mostre o título de cada post em
+        <code>.resultado-posts</code>.
+      </p>
+      <form id="form-posts">
+        <label for="user-id">ID do usuário (1 a 10)</label>
+        <input id="user-id" name="userId" type="number" min="1" max="10" value="1" required>
+        <button type="submit">Buscar posts</button>
+      </form>
+      <div class="resultado resultado-posts" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>3. Criando um post com fetch</h2>
+      <p>
+        Crie a função <code>criarPost(titulo, conteudo)</code>. Envie os dados
+        para <code>https://jsonplaceholder.typicode.com/posts</code> usando
+        POST, o cabeçalho <code>Content-Type: application/json</code> e
+        <code>JSON.stringify</code>. Exiba o post retornado em
+        <code>.resultado-criacao</code>.
+      </p>
+      <form id="form-criacao">
+        <label for="titulo">Título</label>
+        <input id="titulo" name="titulo" type="text" required>
+        <label for="conteudo">Conteúdo</label>
+        <input id="conteudo" name="conteudo" type="text" required>
+        <button type="submit">Criar post</button>
+      </form>
+      <div class="resultado resultado-criacao" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>4. Carregando pessoas com Axios</h2>
+      <p>
+        Crie a função <code>carregarPessoas()</code>. Use Axios para ler
+        <code>../pessoas.json</code> e monte uma tabela com nome, idade e
+        salário. Enquanto a requisição estiver ativa, mostre
+        <code>Carregando...</code>. Trate a falha exibindo uma mensagem em
+        <code>.resultado-pessoas</code>.
+      </p>
+      <button id="carregar-pessoas" type="button">Carregar pessoas</button>
+      <div class="resultado resultado-pessoas" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <script src="./exercises.js"></script>
+</body>
+
+</html>
